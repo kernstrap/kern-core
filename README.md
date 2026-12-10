@@ -1,7 +1,19 @@
-# Kern core
+<p align="center">
+  <img src="docs/images/icon.png" width="96" height="96" alt="Kern icon">
+</p>
 
-The algorithm and protocol packages behind Kern, the offline strap companion app. Pure Swift, no
-UI: every package builds and tests with the Swift package manager, with no app, no phone and no
+<h1 align="center">Kern core</h1>
+
+<p align="center">The protocol, storage and analysis packages behind the Kern app. Pure Swift, no UI.</p>
+
+<p align="center">
+  <a href="https://kernstrap.github.io">Website</a> ·
+  <a href="https://github.com/kernstrap/kern-app">App</a> ·
+  <a href="https://github.com/kernstrap/kern-core">Core</a> ·
+  <a href="https://github.com/kernstrap/kern-server">Server</a>
+</p>
+
+Every package builds and tests with the Swift package manager, with no app, no phone and no
 strap involved.
 
 ## Packages

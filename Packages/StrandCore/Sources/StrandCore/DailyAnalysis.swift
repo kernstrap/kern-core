@@ -88,6 +88,8 @@ public final class DailyAnalysis {
         case checking
         case migrating(from: Int, to: Int)
         case manualRecent
+        /// LOCAL PATCH (Kern 1.1.11): "Recalculate all history" in Repair scores.
+        case manualAll
         case refreshingToday
         case completed(Date)
         case failed(String)
@@ -826,6 +828,20 @@ public final class DailyAnalysis {
         return await runAnalysisMaintenance(phase: phase)
     }
 
+    /// LOCAL PATCH (Kern 1.1.11): Settings › Repair scores › Recalculate all history. Runs every step of the
+    /// recipe rebuild over all history (the same work a formula change does once), without moving the recipe
+    /// or rebuild cursors, so a run cut short leaves nothing owed. A pending migration runs as itself instead.
+    @discardableResult
+    public func manuallyReanalyzeAllHistory() async -> Bool {
+        guard let store = await repo.storeHandle() else { return false }
+        let stored = ((try? await AnalysisRecipe.storedVersion(store)) ?? nil)
+            ?? AnalysisRecipe.currentVersion
+        let phase: AnalysisMaintenancePhase = stored < AnalysisRecipe.currentVersion
+            ? .migrating(from: stored, to: AnalysisRecipe.currentVersion)
+            : .manualAll
+        return await runAnalysisMaintenance(phase: phase)
+    }
+
     @discardableResult
     public func manuallyRefreshCurrentDayActivity() async -> Bool {
         guard analysisMaintenanceTask == nil else { return false }
@@ -851,6 +867,23 @@ public final class DailyAnalysis {
             do {
                 if case .migrating(let from, let to) = phase {
                     try await self.runRebuild(store: store, from: from, to: to)
+                } else if case .manualAll = phase {
+                    // LOCAL PATCH (Kern 1.1.11): every rebuild step, no cursor writes; legacy repairs are a
+                    // migration's business and are left out.
+                    let current = AnalysisRecipe.currentVersion
+                    let startReading = self.host.costReading()
+                    let startUptime = ProcessInfo.processInfo.systemUptime
+                    self.host.diagnostic("recalculate all history: start" + Self.batteryText(startReading.batteryPercent), domain: nil)
+                    for step in AnalysisRecipe.RebuildStep.allCases where step != .legacyRepairs {
+                        try Task.checkCancellation()
+                        try await self.runRebuildStep(step, store: store, from: current)
+                    }
+                    try Task.checkCancellation()
+                    await self.repo.refresh(days: 120)
+                    let endReading = self.host.costReading()
+                    self.host.diagnostic("recalculate all history: finished, "
+                        + Self.costText(since: startReading, uptime: startUptime, now: endReading)
+                        + Self.batteryText(startReading.batteryPercent, endReading.batteryPercent), domain: nil)
                 } else {
                     await self.analyzeRecent(maxDays: 21, force: true, allowDayReuse: false,
                                              reason: .semanticChange)
@@ -4487,7 +4520,10 @@ public final class DailyAnalysis {
         if !passReport.settled {
             host.diagnostic("re-score: completed, but a newer rescore request remains owed (#1681)", domain: nil)
         }
-        host.diagnostic("re-score: done: scored \(scoredNights.count) night(s) in \(Int(elapsed * 1000)) ms (#1005)", domain: nil)
+        // LOCAL PATCH (Kern 1.1.11): say how many days were worked out and how many were reused; "scored 21 night(s)"
+        // read as a full recalculation when 20 of them were taken from storage.
+        host.diagnostic("re-score: done: \(scannedDays.count) day(s) recalculated, \(reusedDays.count) reused, "
+            + "in \(Int(elapsed * 1000)) ms (#1005)", domain: nil)
     }
 
     /// UserDefaults key for the #836 idle-tick gate: the `(count:maxTs)` HR fingerprint the last completed

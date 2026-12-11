@@ -39,6 +39,18 @@ public enum SleepStagerV2 {
     /// WHOOP 4 and 5. The recipe stages "wake" naturally (no separate pre-onset / post-wake forcing).
     public static func stageSession(start: Int, end: Int, grav: [GravitySample],
                                     hr: [HRSample], rr: [RRInterval], resp: [RespSample]) -> [StageSegment] {
+        // LOCAL PATCH (Kern 1.1.9): "Sleep stages: Learned" stages the window with the learned model when it
+        // will take it; a night it declines falls through to this recipe (`SleepStageLearned.active`).
+        if SleepStageLearned.active,
+           let learned = SleepStageLearned.stageSession(start: start, end: end, grav: grav, hr: hr, rr: rr) {
+            return learned
+        }
+        return recipeStageSession(start: start, end: end, grav: grav, hr: hr, rr: rr, resp: resp)
+    }
+
+    /// LOCAL PATCH (Kern 1.1.9): this recipe alone, whatever the "Sleep stages" choice (the shadow comparison).
+    public static func recipeStageSession(start: Int, end: Int, grav: [GravitySample],
+                                          hr: [HRSample], rr: [RRInterval], resp: [RespSample]) -> [StageSegment] {
         // v7.0.2 perf (#707): stage each night AT MOST ONCE per (window, input-fingerprint). The post-sync
         // scoring loop and the self-heal restage call this with byte-identical streams across passes; without
         // the cache each call re-allocates the large per-second HR/gravity dictionaries below before

@@ -641,7 +641,7 @@ private func decodeWhoop5Historical(_ frame: [UInt8], fb: FieldBuilder, payloadE
         // is resolved.
         if (70...100).contains(v) {
             fb.add(82, 1, "spo2_candidate_82", "spo2", value: .int(v),
-                   note: "in-band (70–100) @82 reading; candidate strap-computed SpO2 % (#103) — instrumentation only, cross-device evidence still split, not a shipped metric")
+                   note: "in-band (70–100) @82 reading; candidate strap-computed SpO2 % (#103): instrumentation only, cross-device evidence still split, not a shipped metric")
         }
     }
     // ── The @82–119 "optical/perfusion + tail" span, characterised over 18,602 real v18 records from a

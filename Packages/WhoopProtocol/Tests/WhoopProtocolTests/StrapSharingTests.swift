@@ -48,7 +48,7 @@ final class StrapSharingTests: XCTestCase {
 
     func testHeaderLineReportsWhatWasRead() {
         XCTAssertEqual(StrapSharing.headerLine(stateOn: true, age: "5m ago"),
-                       "Sharing:     ON — the strap broadcasts its heart rate continuously · read 5m ago")
+                       "Sharing:     ON: the strap broadcasts its heart rate continuously · read 5m ago")
         XCTAssertEqual(StrapSharing.headerLine(stateOn: false, age: "5m ago"),
                        "Sharing:     off · read 5m ago")
         XCTAssertEqual(StrapSharing.headerLine(stateOn: false, age: nil), "Sharing:     off")

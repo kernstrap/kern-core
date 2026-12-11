@@ -87,7 +87,7 @@ final class UnmappedHistoricalLayoutTests: XCTestCase {
         for v in 0...255 where !mappedWhoop5HistoricalVersions.contains(v) {
             let p = parseFrame(whoop5FrameWithVersion(UInt8(v)), family: .whoop5)
             XCTAssertEqual(p.parsed.keys.sorted(), ["hist_version"],
-                           "v\(v) is outside the mapped set but the decoder populated fields for it — "
+                           "v\(v) is outside the mapped set but the decoder populated fields for it, "
                                + "the set and the dispatch switch have drifted")
         }
     }
@@ -125,6 +125,6 @@ final class UnmappedHistoricalLayoutTests: XCTestCase {
             "200364006400b80bb80b000000000000c25c1a88"
         XCTAssertTrue(rejectedHistoricalRecords([bytes(v24Hex)], family: .whoop4).isEmpty)
         XCTAssertFalse(isUnmappedWhoop5HistoricalRecord(bytes(v24Hex)),
-                       "a WHOOP 4 frame has no type-47 byte at index 8 — the rule must not fire on it")
+                       "a WHOOP 4 frame has no type-47 byte at index 8: the rule must not fire on it")
     }
 }

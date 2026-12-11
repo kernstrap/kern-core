@@ -94,7 +94,7 @@ final class Whoop4HistoricalV25PpgTests: XCTestCase {
             var sig = [Int]()
             for f in records { sig.append(contentsOf: (0..<N).compactMap { i16(f, start + $0 * 2) }) }
             XCTAssertEqual(bareBpm(sig), 1440 / N,
-                           "N=\(N): bare bpm should equal the record period 1440/N (=\(1440 / N)) — the artifact")
+                           "N=\(N): bare bpm should equal the record period 1440/N (=\(1440 / N)): the artifact")
         }
     }
 

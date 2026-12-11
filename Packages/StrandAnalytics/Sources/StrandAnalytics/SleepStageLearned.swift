@@ -66,6 +66,18 @@ public enum SleepStageLearned {
     /// The installed model's version, empty when there is none: what a cache key carries.
     public static var version: String { model?.version ?? "" }
 
+    // LOCAL PATCH (Kern 1.1.9): the wearer's "Sleep stages" choice. While it is on and a model is installed,
+    // `SleepStagerV2.stageSession` asks this model first and keeps its own recipe for the nights the model
+    // declines (thin motion or heart rate). Off, nothing here is consulted outside the shadow stager.
+    private static var learnedChosen = false
+    public static var enabled: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return learnedChosen }
+        set { lock.lock(); learnedChosen = newValue; lock.unlock() }
+    }
+    /// Whether nights are being staged by the model: chosen and installed. The one readout the analysis
+    /// signatures and the app's settings read.
+    public static var active: Bool { enabled && model != nil }
+
     /// The least share of a window's seconds that must carry a gravity sample, and of its 10 s bins a
     /// heart-rate sample, before the model stages it. The training wrists covered both nearly in full;
     /// below this the model has not been measured, and a sparse-motion night (a strap that banks motion

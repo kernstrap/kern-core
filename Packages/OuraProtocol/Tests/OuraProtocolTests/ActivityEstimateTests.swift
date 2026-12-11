@@ -81,7 +81,7 @@ final class ActivityEstimateTests: XCTestCase {
         let met = [1.2, 0.9, 0.9, 0.9, 1.0, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 1.2]
         let e = OuraActivityEstimator.estimate(metSamples: met, epochSeconds: 60, bodyMassKg: 70)
         XCTAssertEqual(e.sampleCount, 13)
-        XCTAssertEqual(e.activeMinutes, 0.0, "nothing reaches 3.0 MET — honest zero active minutes")
+        XCTAssertEqual(e.activeMinutes, 0.0, "nothing reaches 3.0 MET: honest zero active minutes")
         XCTAssertEqual(e.meanMET, 0.95)                // 12.4 sum / 13, rounded
         XCTAssertGreaterThan(e.estTotalKcal!, 0)
         // above-resting = (0.2 + 0.2) MET-epochs * 70 kg / 60 h -> ~0.47 kcal

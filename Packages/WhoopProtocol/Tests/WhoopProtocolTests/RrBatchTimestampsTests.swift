@@ -9,7 +9,7 @@ final class RrBatchTimestampsTests: XCTestCase {
     /// beat-time onto 1 s of wall clock and coverage read 1.5. They must now occupy two seconds.
     func testABatchIsSpreadAcrossTheTimeItDescribes() {
         let out = RrBatchTimestamps.spread(frameTs: 1000, rrMs: [740, 745])
-        XCTAssertEqual(out.map(\.rrMs), [740, 745], "values are untouched — only timestamps move")
+        XCTAssertEqual(out.map(\.rrMs), [740, 745], "values are untouched, only timestamps move")
         XCTAssertEqual(out.map(\.ts), [999, 1000])
     }
 

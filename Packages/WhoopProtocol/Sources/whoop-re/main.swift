@@ -42,7 +42,7 @@ func die(_ msg: String) -> Never {
 }
 
 let helpText = """
-whoop-re — offline reverse-engineering aids over captured WHOOP frames.
+whoop-re: offline reverse-engineering aids over captured WHOOP frames.
 
 USAGE:
   whoop-re coverage  [--family whoop4|whoop5|auto] FILE
@@ -160,7 +160,7 @@ case "coverage":
     requireFile()
     for g in ReTools.coverage(loadRecords(positional[0], family)) {
         let enc = g.likelyEncrypted ? "  ⚠︎ LIKELY ENCRYPTED/RANDOM" : ""
-        print("\(g.key)  —  \(g.frameCount) frames, \(g.frameLen)B, "
+        print("\(g.key) ,  \(g.frameCount) frames, \(g.frameLen)B, "
               + "\(g.coveredBytes)/\(g.totalBytes) named (\(String(format: "%.0f", g.coveragePct))%), "
               + "unknown entropy \(String(format: "%.2f", g.unknownEntropyBits)) bits/byte/pos "
               + "over \(g.unknownSampleCount) frames\(enc)")
@@ -193,16 +193,16 @@ case "diff":
     let a = loadRecords(positional[0], family), b = loadRecords(positional[1], family)
     for g in ReTools.diff(a, b) {
         if !g.inA || !g.inB {
-            print("\(g.key)  —  ONLY IN \(g.inA ? "A" : "B")")
+            print("\(g.key) ,  ONLY IN \(g.inA ? "A" : "B")")
             continue
         }
         let lenNote = g.lengthDiffers
-            ? "  ⚠︎ LENGTH DIFFERS A=\(g.lenA)B B=\(g.lenB)B — extra bytes on the longer side not compared" : ""
+            ? "  ⚠︎ LENGTH DIFFERS A=\(g.lenA)B B=\(g.lenB)B: extra bytes on the longer side not compared" : ""
         if g.changedOffsets.isEmpty {
-            print("\(g.key)  —  identical value sets\(lenNote.isEmpty ? "" : lenNote)")
+            print("\(g.key) ,  identical value sets\(lenNote.isEmpty ? "" : lenNote)")
             continue
         }
-        print("\(g.key)  —  \(g.changedOffsets.count) offset(s) changed\(lenNote)")
+        print("\(g.key) ,  \(g.changedOffsets.count) offset(s) changed\(lenNote)")
         for o in g.changedOffsets {
             let flag = o.disjoint ? "  ⟵ DISJOINT (feature-linked)" : ""
             let named = o.covered ? " [named]" : ""
@@ -235,9 +235,9 @@ case "gravity2":
     if reports.isEmpty { print("no records carry both gravity and gravity2 triplets") }
     for g in reports {
         let verdict = g.identicalToPrimary
-            ? "IDENTICAL to primary gravity (no new info)" : "DIFFERS from primary — carries something distinct"
+            ? "IDENTICAL to primary gravity (no new info)" : "DIFFERS from primary: carries something distinct"
         let excl = g.excludedOffWrist > 0 ? "  (\(g.excludedOffWrist) off-wrist excluded)" : ""
-        print("\(g.key)  —  \(g.sampleCount) paired samples\(excl)  →  \(verdict)")
+        print("\(g.key) ,  \(g.sampleCount) paired samples\(excl)  →  \(verdict)")
         for a in g.axes {
             print("      \(a.axis)  meanG1=\(String(format: "%+.4f", a.meanPrimary))  "
                   + "meanG2=\(String(format: "%+.4f", a.meanSecond))  "

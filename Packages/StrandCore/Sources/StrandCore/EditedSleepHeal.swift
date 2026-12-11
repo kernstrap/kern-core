@@ -22,7 +22,11 @@ public enum EditedSleepHeal {
             self.init(method: sleepV2 ? .v2 : .v1, motionAwareWake: motionAwareWake)
         }
         /// The value stored after a heal; a change re-stages every edited night once.
-        public var signature: String { "sleepMethod=\(method.rawValue)|motionAwareWake=\(motionAwareWake ? 1 : 0)" }
+        public var signature: String {
+            "sleepMethod=\(method.rawValue)|motionAwareWake=\(motionAwareWake ? 1 : 0)"
+                // LOCAL PATCH (Kern 1.1.9): switching "Sleep stages" re-stages every corrected night once.
+                + (SleepStageLearned.active ? "|stages=learned:\(SleepStageLearned.version)" : "")
+        }
     }
 
     /// The stage JSON the raw streams give over `[start, end]` on `deviceId`, nil while the raw is not dense

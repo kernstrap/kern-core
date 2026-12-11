@@ -109,7 +109,7 @@ public enum StrapSharing {
         }
         let when = age.map { " · read \($0)" } ?? ""
         return label + (on
-            ? "ON — the strap broadcasts its heart rate continuously\(when)"
+            ? "ON: the strap broadcasts its heart rate continuously\(when)"
             : "off\(when)")
     }
 }

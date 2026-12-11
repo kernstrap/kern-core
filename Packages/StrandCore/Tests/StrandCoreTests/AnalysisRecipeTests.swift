@@ -33,12 +33,13 @@ final class AnalysisRecipeTests: XCTestCase {
     // LOCAL PATCH 174: AI-46 (steps in bouts of 40 ticks, 1.1 ticks per step).
     // LOCAL PATCHES 199, 200: AI-47 (strap-scored evening stillness, Effort for confirmed sessions).
     // LOCAL PATCH (Kern 1.0.1): AI-48 (cold skin on a 5/MG counts as off the wrist).
-    func testRecipeVersionIsFortyEightAndOlderInstallsMigrateToIt() {
-        XCTAssertEqual(AnalysisRecipe.currentVersion, 48,
+    // LOCAL PATCH (Kern 1.1.9): AI-49 (learned sleep stages by default).
+    func testRecipeVersionIsFortyNineAndOlderInstallsMigrateToIt() {
+        XCTAssertEqual(AnalysisRecipe.currentVersion, 49,
                        "recipe version changed: answer 'Analysis migration required' for what moved")
-        for stored in [0, 8, 11, 15, 19, 20, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47] {
+        for stored in [0, 8, 11, 15, 19, 20, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48] {
             XCTAssertEqual(AnalysisRecipe.decision(storedVersion: stored),
-                           .migrate(from: stored, to: 48))
+                           .migrate(from: stored, to: 49))
         }
     }
 

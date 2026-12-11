@@ -17,7 +17,7 @@ private struct FrameEntry: Decodable {
 final class ParityTests: XCTestCase {
     private func resourceURL(_ name: String, _ ext: String) throws -> URL {
         let url = Bundle.module.url(forResource: name, withExtension: ext)
-        return try XCTUnwrap(url, "missing test resource \(name).\(ext) — run scripts/gen_golden.py")
+        return try XCTUnwrap(url, "missing test resource \(name).\(ext): run scripts/gen_golden.py")
     }
 
     private func hexToBytes(_ s: String) -> [UInt8] {

@@ -111,6 +111,6 @@ public enum PolarModel: String, Sendable, Equatable, CaseIterable {
     public static func debugIdentification(advertisedName name: String?) -> String? {
         guard isPolar(advertisedName: name) else { return nil }
         let model = from(advertisedName: name)
-        return "Polar \(model.displayLabel) identified — \(model.pmdDebugSummary)"
+        return "Polar \(model.displayLabel) identified, \(model.pmdDebugSummary)"
     }
 }

@@ -30,6 +30,6 @@ public func firmwareGateDiagnostic(payload: [UInt8], nameEndIndex: Int) -> Strin
     let window = lo < hi
         ? payload[lo..<hi].map { String(format: "%02x", $0) }.joined()
         : ""
-    return "fw gate: no version decoded — len=\(payload.count) at93=\(at93) expected=50"
+    return "fw gate: no version decoded: len=\(payload.count) at93=\(at93) expected=50"
         + " nameEnd=\(nameEndIndex) hex[\(lo)..<\(hi)]=\(window)"
 }

@@ -180,7 +180,7 @@ final class DeviceConfigReadProbeTests: XCTestCase {
             XCTAssertNil(report.readings.first?.value)
             if result == 3 {
                 XCTAssertEqual(report.verdict,
-                               "no read verb answered — GET_FF_VALUE(128) not asked; GET_DEVICE_CONFIG_VALUE(121) refused by firmware (UNSUPPORTED)")
+                               "no read verb answered: GET_FF_VALUE(128) not asked; GET_DEVICE_CONFIG_VALUE(121) refused by firmware (UNSUPPORTED)")
             } else {
                 XCTAssertEqual(report.verdict,
                                "1 of 2 read verbs answered, but no reply reported success; no value is claimed")
@@ -334,7 +334,7 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         // The one run that supports the strong sentence: the firmware itself refused both verbs.
         XCTAssertEqual(report.verdict,
                        "neither GET_FF_VALUE(128) nor GET_DEVICE_CONFIG_VALUE(121) is served by this "
-                       + "firmware — rejected as UNSUPPORTED")
+                       + "firmware: rejected as UNSUPPORTED")
         XCTAssertTrue(report.render().contains("neither GET_FF_VALUE(128) nor GET_DEVICE_CONFIG_VALUE(121)"))
     }
 
@@ -352,14 +352,14 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         XCTAssertEqual(report.featureFlagVerb, .silent)
         XCTAssertEqual(report.deviceConfigVerb, .silent)
         XCTAssertEqual(report.verdict,
-                       "no read verb answered — GET_FF_VALUE(128) served no reply in 8s — unconfirmed; "
-                       + "GET_DEVICE_CONFIG_VALUE(121) served no reply in 8s — unconfirmed")
+                       "no read verb answered (GET_FF_VALUE(128) served no reply in 8s) unconfirmed; "
+                       + "GET_DEVICE_CONFIG_VALUE(121) served no reply in 8s: unconfirmed")
         let text = report.render()
         XCTAssertFalse(text.contains("served by this firmware"),
-                       "silence is not the firmware answering — it is not even proof a frame was sent")
+                       "silence is not the firmware answering. It is not even proof a frame was sent")
         XCTAssertFalse(text.contains("UNSUPPORTED"), "nothing was refused; nothing replied at all")
         XCTAssertTrue(text.contains("no COMMAND_RESPONSE within 8s"))
-        XCTAssertTrue(text.contains("(none — the verb that would carry them did not answer)"))
+        XCTAssertTrue(text.contains("(none: the verb that would carry them did not answer)"))
     }
 
     /// One verb refused and the other timed out: the refusal belongs to the verb that was refused. The
@@ -379,8 +379,8 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         XCTAssertEqual(report.featureFlagVerb, .unsupported)
         XCTAssertEqual(report.deviceConfigVerb, .silent)
         XCTAssertEqual(report.verdict,
-                       "no read verb answered — GET_FF_VALUE(128) refused by firmware (UNSUPPORTED); "
-                       + "GET_DEVICE_CONFIG_VALUE(121) served no reply in 8s — unconfirmed")
+                       "no read verb answered: GET_FF_VALUE(128) refused by firmware (UNSUPPORTED); "
+                       + "GET_DEVICE_CONFIG_VALUE(121) served no reply in 8s: unconfirmed")
         XCTAssertFalse(report.render().contains("neither GET_FF_VALUE(128) nor GET_DEVICE_CONFIG_VALUE(121)"),
                        "one refusal does not speak for the other verb")
     }
@@ -397,9 +397,9 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         XCTAssertEqual(report.featureFlagVerb, .undecodable)
         XCTAssertEqual(report.deviceConfigVerb, .undecodable)
         XCTAssertEqual(report.verdict,
-                       "no read verb answered — "
-                       + "GET_FF_VALUE(128) replied but the frame did not decode — unconfirmed; "
-                       + "GET_DEVICE_CONFIG_VALUE(121) replied but the frame did not decode — unconfirmed")
+                       "no read verb answered, "
+                       + "GET_FF_VALUE(128) replied but the frame did not decode: unconfirmed; "
+                       + "GET_DEVICE_CONFIG_VALUE(121) replied but the frame did not decode: unconfirmed")
         XCTAssertFalse(report.render().contains("served by this firmware"))
     }
 
@@ -410,7 +410,7 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         XCTAssertEqual(report.featureFlagVerb, .untried)
         XCTAssertEqual(report.deviceConfigVerb, .untried)
         XCTAssertEqual(report.verdict,
-                       "no read verb answered — GET_FF_VALUE(128) not asked; "
+                       "no read verb answered: GET_FF_VALUE(128) not asked; "
                        + "GET_DEVICE_CONFIG_VALUE(121) not asked")
     }
 
@@ -478,7 +478,7 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         XCTAssertEqual(next.opcode, 121, "the undecodable verb is not retried")
         report.noteTimeout(for: next, seconds: 8)
         XCTAssertNil(report.nextStep())
-        XCTAssertEqual(report.stopReason, "CRC failed — frame rejected (never decoded)")
+        XCTAssertEqual(report.stopReason, "CRC failed: frame rejected (never decoded)")
     }
 
     func testAVerdictAlreadyReachedIsNotRewrittenByALaterReply() {
@@ -506,7 +506,7 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         guard let c = report.nextStep() else { return XCTFail("c") }
         report.noteReply(.init(resultCode: 0, record: [0x00]), for: c)
         let text = report.render()
-        XCTAssertTrue(text.contains("Candidate oxygen keys — GUESSES, never observed on a wire or in any table"))
+        XCTAssertTrue(text.contains("Candidate oxygen keys: GUESSES, never observed on a wire or in any table"))
         XCTAssertTrue(text.contains("enable_spo2"))
         XCTAssertTrue(text.contains("no value (result=FAILURE(0))"))
     }
@@ -514,7 +514,7 @@ final class DeviceConfigReadProbeTests: XCTestCase {
     func testOxygenCandidateListIsShortAndOxygenNamed() {
         let keys = DeviceConfigReadProbe.oxygenCandidateKeys
         XCTAssertFalse(keys.isEmpty)
-        XCTAssertLessThanOrEqual(keys.count, 12, "keep the guess list short — it is a guess list")
+        XCTAssertLessThanOrEqual(keys.count, 12, "keep the guess list short. It is a guess list")
         XCTAssertEqual(Set(keys).count, keys.count, "no duplicates")
         for k in keys {
             XCTAssertTrue(k.contains("spo2") || k.contains("oxygen") || k.contains("pulse_ox"),
@@ -561,7 +561,7 @@ final class DeviceConfigReadProbeTests: XCTestCase {
         XCTAssertNil(report.nextStep())
 
         let golden = """
-        #103 DEVICE-CONFIG READ PROBE — WHOOP 5/MG
+        #103 DEVICE-CONFIG READ PROBE: WHOOP 5/MG
         Read-only: GET_DEVICE_CONFIG_VALUE(121) + GET_FF_VALUE(128). No value is written; SET_DEVICE_CONFIG_VALUE(119) and SET_FF_VALUE(120) are never sent from this path.
         Follow-up to the #761 enumeration probe: that one asked for key NAMES, this asks for VALUES.
 
@@ -571,15 +571,15 @@ final class DeviceConfigReadProbeTests: XCTestCase {
           GET_FF_VALUE(128)             answered
           GET_DEVICE_CONFIG_VALUE(121)  unsupported
 
-        Discovery — one round-trip per verb against a key it should know (2):
+        Discovery: one round-trip per verb against a key it should know (2):
            1. enable_r22_packets              = '2' (0x32)
-           2. whoop_live_hr_in_adv_ind_pkt    — no value (result=UNSUPPORTED(3))
+           2. whoop_live_hr_in_adv_ind_pkt   : no value (result=UNSUPPORTED(3))
 
         Known feature-flag values (names NOOP already writes; values never read before) (1):
            1. hr_ch_switching                 = '2' (0x32)
 
-        Candidate oxygen keys — GUESSES, never observed on a wire or in any table (1):
-           1. enable_spo2                     — no value (result=FAILURE(0))
+        Candidate oxygen keys: GUESSES, never observed on a wire or in any table (1):
+           1. enable_spo2                    : no value (result=FAILURE(0))
 
         Exchange:
           GET_FF_VALUE(128) key="enable_r22_packets" → result=SUCCESS(1) value='2' (0x32) record=[01 65 6e 61 62 6c 65 5f 72 32 32 5f 70 61 63 6b 65 74 73 00 00 00 00 00 00 00 00 00 00 00 00 00 00 32 00]

@@ -90,14 +90,14 @@ final class LivePersistTraceTests: XCTestCase {
             LivePersistTrace.liveInsertFailedLine(
                 transport: "live-standard", errorName: "SQLiteFullException",
                 message: "database or disk is full", hrFrames: 12, rrFrames: 13, consecutiveFailures: 9),
-            "Live persist FAILED on live-standard — SQLiteFullException: database or disk is full"
-                + " (hr=12 rr=13). 9 consecutive failures — these rows are not landing and the re-buffer"
+            "Live persist FAILED on live-standard. SQLiteFullException: database or disk is full"
+                + " (hr=12 rr=13). 9 consecutive failures: these rows are not landing and the re-buffer"
                 + " is not recovering them.")
         XCTAssertEqual(
             LivePersistTrace.liveInsertFailedLine(
                 transport: "live-realtime", errorName: "IllegalStateException", message: nil,
                 hrFrames: 0, rrFrames: 4, consecutiveFailures: 1),
-            "Live persist FAILED on live-realtime — IllegalStateException (hr=0 rr=4)."
+            "Live persist FAILED on live-realtime. IllegalStateException (hr=0 rr=4)."
                 + " Re-buffered for the next cadence.")
     }
 

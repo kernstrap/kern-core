@@ -312,7 +312,12 @@ public enum AnalysisRecipe {
     // count as off the wrist in the sleep backstop (`KernColdSkin`), like a WRIST_OFF interval. A strap left
     // on a table kept reporting HR every second, so a 13-hour still stretch was scored as a night. Standard
     // rebuild.
-    public static let currentVersion = 48
+    // AI-49 (Kern 1.1.9): "Sleep stages: Learned", on by default, stages each night with the learned model
+    // (`SleepStageLearned`, boosted trees; kappa 0.51-0.56 against PSG for people it never saw, against 0.36
+    // for SleepStagerV2). A night it declines keeps V2. Stages, the stage minutes and everything read from them
+    // (deep-sleep HRV, efficiency) move; detection, bed and wake times and corrected nights' times do not.
+    // Standard rebuild.
+    public static let currentVersion = 49
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
     /// repairs of older recipes, which fix stored inputs rather than derive anything (`LegacyRepair`).

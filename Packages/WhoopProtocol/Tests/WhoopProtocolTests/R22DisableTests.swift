@@ -20,7 +20,7 @@ final class R22DisableTests: XCTestCase {
         let disable = Whoop5Config.disableR22Sequence
         XCTAssertEqual(disable.count, enable.count, "the undo must cover every key the enable sets")
         XCTAssertEqual(disable.map(\.name), enable.map(\.name),
-                       "same keys in the same order — the master flag is cleared first")
+                       "same keys in the same order. The master flag is cleared first")
         XCTAssertTrue(disable.allSatisfy { $0.value == Whoop5Config.featureFlagOffValue })
     }
 
@@ -58,7 +58,7 @@ final class R22DisableTests: XCTestCase {
         let pip = Whoop5Config.disableR22Sequence.first { $0.name == "disable_pip_r26_packets" }
         XCTAssertEqual(pip?.value, Whoop5Config.featureFlagOffValue)
         XCTAssertEqual(Whoop5Config.enableR22Sequence.first { $0.name == "disable_pip_r26_packets" }?.value, 0x32,
-                       "and the enable value stays '2' — this key is why boolean semantics are not assumed")
+                       "and the enable value stays '2'. This key is why boolean semantics are not assumed")
     }
 
     // MARK: - The write gate
@@ -134,7 +134,7 @@ final class R22DisableTests: XCTestCase {
         for flag in Whoop5Config.enableR22Sequence {
             let payload = [0x01] + Whoop5Config.payloadBody(name: flag.name, value: Whoop5Config.featureFlagOffValue)
             XCTAssertTrue(FeatureFlagWriteGate.admitsDisableWrite(opcode: 120, payload: payload, disableRunInFlight: true),
-                          "\(flag.name)='0' must be admitted by the run gate — the opt-in is already false here")
+                          "\(flag.name)='0' must be admitted by the run gate. The opt-in is already false here")
             XCTAssertFalse(FeatureFlagWriteGate.admitsEnableWrite(opcode: 120, payload: payload, deepDataOptIn: false),
                            "and the enable direction must not be what admits it")
         }
@@ -289,7 +289,7 @@ final class R22DisableTests: XCTestCase {
         let read = r.nextStep()!
         r.noteReadBack(failureReply(), for: read)
         XCTAssertEqual(r.outcomes[R22DisableReport.probeKey], .unset)
-        XCTAssertTrue(r.probePassed, "an unset key is a success — the run should continue")
+        XCTAssertTrue(r.probePassed, "an unset key is a success. The run should continue")
         XCTAssertNotNil(r.nextStep(), "the clear stage must follow a passing probe")
     }
 
@@ -327,7 +327,7 @@ final class R22DisableTests: XCTestCase {
         let write = r.nextStep()!
         r.noteTimeout(for: write, seconds: 8)
         XCTAssertNil(r.outcomes[R22DisableReport.probeKey],
-                     "a silent WRITE decides nothing — only the read-back does")
+                     "a silent WRITE decides nothing, only the read-back does")
         let read = r.nextStep()!
         r.noteTimeout(for: read, seconds: 8)
         XCTAssertEqual(r.verdict, .probeInconclusive)

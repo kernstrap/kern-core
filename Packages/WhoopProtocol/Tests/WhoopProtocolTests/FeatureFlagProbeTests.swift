@@ -186,7 +186,7 @@ final class FeatureFlagProbeTests: XCTestCase {
         XCTAssertEqual(report.keysAfterFirstEmptySlot, 1)
         XCTAssertEqual(report.stopCode, .endMarker)
         let finding = report.terminatorFinding
-        XCTAssertTrue(finding.hasPrefix("DECISIVE — validKey=0 is an EMPTY/RETIRED SLOT"), finding)
+        XCTAssertTrue(finding.hasPrefix("DECISIVE: validKey=0 is an EMPTY/RETIRED SLOT"), finding)
         XCTAssertTrue(finding.contains("naming 1 more key(s)"), finding)
         XCTAssertTrue(report.render().contains("2 validKey=0 slot(s) stepped over"))
     }
@@ -207,7 +207,7 @@ final class FeatureFlagProbeTests: XCTestCase {
         XCTAssertEqual(report.keysAfterFirstEmptySlot, 0)
         XCTAssertEqual(report.validEntriesAfterFirstEmptySlot, 1)
         let finding = report.terminatorFinding
-        XCTAssertTrue(finding.hasPrefix("DECISIVE — validKey=0 is an EMPTY/RETIRED SLOT"), finding)
+        XCTAssertTrue(finding.hasPrefix("DECISIVE: validKey=0 is an EMPTY/RETIRED SLOT"), finding)
         XCTAssertTrue(finding.contains("1 of them flagged validKey=1"), finding)
         XCTAssertFalse(finding.contains("naming"), finding)
     }
@@ -227,7 +227,7 @@ final class FeatureFlagProbeTests: XCTestCase {
         XCTAssertTrue(report.noteNext(empty), "the first empty slot is stepped over")
         XCTAssertFalse(report.noteNext(empty), "a parked cursor ends the walk")
         XCTAssertEqual(report.stopCode, .emptySlotCursorParked)
-        XCTAssertTrue(report.terminatorFinding.hasPrefix("DECISIVE — validKey=0 is a TERMINATOR"),
+        XCTAssertTrue(report.terminatorFinding.hasPrefix("DECISIVE: validKey=0 is a TERMINATOR"),
                       report.terminatorFinding)
         // The narrowing, pinned so it cannot be quietly widened back. "There is nothing past it" is the
         // conclusion a reader would paste into an issue as settled, and it is the one this probe exists
@@ -522,7 +522,7 @@ final class FeatureFlagProbeTests: XCTestCase {
         XCTAssertEqual(report.keys, names)
         XCTAssertEqual(report.stopCode, .endMarker)
         let text = report.render()
-        XCTAssertTrue(text.contains("#761 FEATURE-FLAG ENUMERATION PROBE — WHOOP 5/MG"))
+        XCTAssertTrue(text.contains("#761 FEATURE-FLAG ENUMERATION PROBE: WHOOP 5/MG"))
         XCTAssertTrue(text.contains("Read-only"))
         XCTAssertTrue(text.contains("enumerated 3 feature-flag key name(s)"))
         XCTAssertTrue(text.contains("Flags reported by the strap (3 of 3 announced)"))
@@ -677,7 +677,7 @@ final class FeatureFlagProbeTests: XCTestCase {
                        "the key AFTER the empty slot is exactly what the old rule discarded")
 
         let text = report.render()
-        XCTAssertTrue(text.contains("#761 DEVICE-CONFIG ENUMERATION PROBE — WHOOP 5/MG"), text)
+        XCTAssertTrue(text.contains("#761 DEVICE-CONFIG ENUMERATION PROBE: WHOOP 5/MG"), text)
         XCTAssertTrue(text.contains("START_DEVICE_CONFIG_KEY_EXCHANGE(115) + SEND_NEXT_DEVICE_CONFIG(116)"), text)
         XCTAssertTrue(text.contains("Keys reported by the strap (1 of 2 announced"), text)
         XCTAssertTrue(text.contains("SEND_NEXT_DEVICE_CONFIG(116) → index=3"), text)
@@ -765,12 +765,12 @@ final class FeatureFlagProbeTests: XCTestCase {
         report.noteTimeout(command: 117, seconds: 8)
         let text = report.render()
         XCTAssertTrue(text.contains("no COMMAND_RESPONSE for opcode 117 within 8s"))
-        XCTAssertTrue(text.contains("no usable reply — the enumerate path is unconfirmed"))
+        XCTAssertTrue(text.contains("no usable reply: the enumerate path is unconfirmed"))
         XCTAssertTrue(text.contains("(none)"))
 
         var other = FeatureFlagProbeReport(family: .whoop4)
         other.noteFailure(.crc, command: 118)
-        XCTAssertTrue(other.render().contains("CRC failed — frame rejected (never decoded)"))
+        XCTAssertTrue(other.render().contains("CRC failed: frame rejected (never decoded)"))
     }
 
     /// GOLDEN: the exact rendered report, byte-for-byte. Its Kotlin twin
@@ -797,14 +797,14 @@ final class FeatureFlagProbeTests: XCTestCase {
         XCTAssertFalse(report.noteNext(n2))
 
         let golden = """
-        #761 FEATURE-FLAG ENUMERATION PROBE — WHOOP 5/MG
+        #761 FEATURE-FLAG ENUMERATION PROBE: WHOOP 5/MG
         Read-only: START_FF_KEY_EXCHANGE(117) + SEND_NEXT_FF(118). No value is written; SET_FF_VALUE(120) and SET_DEVICE_CONFIG_VALUE(119) are never sent from this path.
 
         Verdict: enumerated 1 feature-flag key name(s)
         Stopped: cursor exhausted (index 0xFF)
         Stop code: endMarker
-        Terminator: AMBIGUOUS — the walk ended on a reply carrying index=0xFF AND validKey=0 together, so both terminator conditions fired at once and this run cannot say which one the firmware meant.
-        Announced count: u16 LE read = 2; single-byte read = 2 (high byte 0x00) — the two readings AGREE, so this reply does not establish the field's width. Keys yielded: 1 — MISMATCH against the announced 2
+        Terminator: AMBIGUOUS: the walk ended on a reply carrying index=0xFF AND validKey=0 together, so both terminator conditions fired at once and this run cannot say which one the firmware meant.
+        Announced count: u16 LE read = 2; single-byte read = 2 (high byte 0x00): the two readings AGREE, so this reply does not establish the field's width. Keys yielded: 1: MISMATCH against the announced 2
 
         Flags reported by the strap (1 of 2 announced):
            1. enable_r22_packets
@@ -812,7 +812,7 @@ final class FeatureFlagProbeTests: XCTestCase {
         Exchange:
           START_FF_KEY_EXCHANGE(117) → revision=1 count=2 result=SUCCESS(1) raw=01 02 00
           SEND_NEXT_FF(118) → index=0 validKey=true key="enable_r22_packets" result=SUCCESS(1) raw=01 00 01 65 6e 61 62 6c 65 5f 72 32 32 5f 70 61 63 6b 65 74 73 00 00 00 00 00 00 00 00 00 00
-          SEND_NEXT_FF(118) → index=255 validKey=false result=SUCCESS(1) raw=01 ff 00 00 00 00 00  (index=0xFF AND validKey=0 on the same reply — both terminator conditions at once)
+          SEND_NEXT_FF(118) → index=255 validKey=false result=SUCCESS(1) raw=01 ff 00 00 00 00 00  (index=0xFF AND validKey=0 on the same reply: both terminator conditions at once)
 
         """
         XCTAssertEqual(report.render(), golden)
@@ -834,7 +834,7 @@ final class FeatureFlagProbeTests: XCTestCase {
 
         XCTAssertEqual(report.steps, 0, "no SEND_NEXT reply was decoded")
         let v = report.verdict
-        XCTAssertEqual(v, "strap announced 5 flag(s); no SEND_NEXT_FF(118) reply was decoded — "
+        XCTAssertEqual(v, "strap announced 5 flag(s); no SEND_NEXT_FF(118) reply was decoded, "
                        + "the key list was never read (inconclusive)")
         XCTAssertFalse(v.contains("named none"),
                        "must not report our own timeout as the strap serving no names")

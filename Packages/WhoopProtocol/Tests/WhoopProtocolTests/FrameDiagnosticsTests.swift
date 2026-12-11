@@ -165,7 +165,7 @@ final class FrameDiagnosticsTests: XCTestCase {
         XCTAssertEqual(reason, .headerChecksumMismatch)
         XCTAssertEqual(fromVerdict, fromParse, "the two routes into the tally must agree exactly")
         XCTAssertEqual(fromVerdict.payloadCRCOKButEnvelopeRejected, 1,
-                       "envelope rejected while the payload CRC32 verified — the abort-criterion class")
+                       "envelope rejected while the payload CRC32 verified: the abort-criterion class")
     }
 
     /// The same three separations the parse-result overload keeps: an intact frame is not counted, a

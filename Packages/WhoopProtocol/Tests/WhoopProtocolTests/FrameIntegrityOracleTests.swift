@@ -192,6 +192,6 @@ final class FrameIntegrityOracleTests: XCTestCase {
             throw XCTSkip("android oracle copy not present at \(androidURL.path)")
         }
         XCTAssertEqual(swiftData, try Data(contentsOf: androidURL),
-                       "frame_integrity_oracle.json copies differ — keep the Swift and Android copies in lockstep")
+                       "frame_integrity_oracle.json copies differ: keep the Swift and Android copies in lockstep")
     }
 }

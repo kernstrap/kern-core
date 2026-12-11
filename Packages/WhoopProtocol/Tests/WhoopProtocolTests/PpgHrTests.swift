@@ -95,7 +95,7 @@ final class PpgHrTests: XCTestCase {
         XCTAssertNotNil(est, "a real low-HR pulse under a record-rate artifact must still estimate")
         if let est {
             XCTAssertEqual(est.bpm, 50, accuracy: 4.0,
-                           "estimate snapped to \(est.bpm) — the record-rate artifact wasn't removed")
+                           "estimate snapped to \(est.bpm): the record-rate artifact wasn't removed")
         }
     }
 

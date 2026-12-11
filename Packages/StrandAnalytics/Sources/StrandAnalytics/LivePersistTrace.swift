@@ -252,10 +252,10 @@ public enum LivePersistTrace {
             return trimmed.isEmpty ? nil : ": " + String(m.prefix(200))
         } ?? ""
         let run = consecutiveFailures >= 2
-            ? " \(consecutiveFailures) consecutive failures — these rows are not landing and the re-buffer is"
+            ? " \(consecutiveFailures) consecutive failures: these rows are not landing and the re-buffer is"
                 + " not recovering them."
             : " Re-buffered for the next cadence."
-        return "Live persist FAILED on \(transport) — \(errorName)\(detail) (hr=\(hrFrames) rr=\(rrFrames))."
+        return "Live persist FAILED on \(transport), \(errorName)\(detail) (hr=\(hrFrames) rr=\(rrFrames))."
             + run
     }
 

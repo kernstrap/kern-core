@@ -76,12 +76,12 @@ final class PolarModelTests: XCTestCase {
         // The same helper works on a live scan name OR a stored PairedDevice.model, so a paired strap
         // auto-detects without a live connection.
         XCTAssertEqual(PolarModel.debugIdentification(advertisedName: "Polar H10 A1B2C3D4"),
-                       "Polar H10 identified — PMD ecg,acc; HRV via standard R-R")
+                       "Polar H10 identified: PMD ecg,acc; HRV via standard R-R")
         XCTAssertEqual(PolarModel.debugIdentification(advertisedName: "Polar Sense 99AABBCC"),
-                       "Polar Verity Sense identified — PMD ppg,acc,ppi,gyro; HRV via PMD PPI")
+                       "Polar Verity Sense identified: PMD ppg,acc,ppi,gyro; HRV via PMD PPI")
         // Unrecognised Polar still identifies (as a probe candidate). That's the useful debug signal.
         XCTAssertEqual(PolarModel.debugIdentification(advertisedName: "Polar Grit X"),
-                       "Polar (unrecognised model) identified — PMD unknown (probe); HRV via standard R-R")
+                       "Polar (unrecognised model) identified: PMD unknown (probe); HRV via standard R-R")
         // Foreign / empty → nil, so the caller emits nothing at all.
         XCTAssertNil(PolarModel.debugIdentification(advertisedName: "Wahoo TICKR"))
         XCTAssertNil(PolarModel.debugIdentification(advertisedName: nil))

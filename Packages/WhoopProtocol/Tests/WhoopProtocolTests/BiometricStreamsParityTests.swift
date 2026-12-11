@@ -29,7 +29,7 @@ final class BiometricStreamsParityTests: XCTestCase {
 
     private func resourceURL(_ name: String, _ ext: String) throws -> URL {
         try XCTUnwrap(Bundle.module.url(forResource: name, withExtension: ext),
-                      "missing \(name).\(ext) — run scripts/gen_golden.py")
+                      "missing \(name).\(ext): run scripts/gen_golden.py")
     }
     private func bytes(_ s: String) -> [UInt8] {
         var out = [UInt8](); out.reserveCapacity(s.count / 2); var i = s.startIndex

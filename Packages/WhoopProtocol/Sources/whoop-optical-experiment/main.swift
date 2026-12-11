@@ -2,7 +2,7 @@ import Foundation
 import WhoopProtocol
 
 let help = """
-whoop-optical-experiment — compare WHOOP 5/MG v20 optical blocks across marked phases.
+whoop-optical-experiment: compare WHOOP 5/MG v20 optical blocks across marked phases.
 
 USAGE:
   whoop-optical-experiment [--compact] [--settling-seconds N] FILE

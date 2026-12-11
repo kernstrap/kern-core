@@ -21,7 +21,7 @@ final class BodyLocationProbeTests: XCTestCase {
     func testWhoop4_acceptedDecodesTheFourFields() {
         let (text, payHex) = BodyLocationProbe.format(frame: hexToBytes(wristFrame), cmdOff: 6, isWhoop5: false, prevPayloadHex: nil)
         XCTAssertTrue(text.contains("WHOOP 4.0"))
-        XCTAssertTrue(text.contains("opcode 84 ACCEPTED — 4-byte payload"))
+        XCTAssertTrue(text.contains("opcode 84 ACCEPTED, 4-byte payload"))
         XCTAssertTrue(text.contains(wristFrame))                 // full raw hex on one copyable line
         XCTAssertTrue(text.contains("  @00  01 01 5a 00"))       // offset-labelled hex grid
         XCTAssertTrue(text.contains("revision:   1"))
@@ -78,8 +78,8 @@ final class BodyLocationProbeTests: XCTestCase {
     func testFullOutput_goldenParityLock() {
         let (text, _) = BodyLocationProbe.format(frame: hexToBytes(wristFrame), cmdOff: 6, isWhoop5: false, prevPayloadHex: nil)
         let golden = [
-            "#690 BODY-LOCATION PROBE — WHOOP 4.0",
-            "Verdict: opcode 84 ACCEPTED — 4-byte payload",
+            "#690 BODY-LOCATION PROBE: WHOOP 4.0",
+            "Verdict: opcode 84 ACCEPTED, 4-byte payload",
             "",
             "Raw frame (15 B):",
             "aa09000024005401015a00deadbeef",
@@ -93,7 +93,7 @@ final class BodyLocationProbeTests: XCTestCase {
             "  confidence: 90  (raw)",
             "  status:     0  (raw)",
             "",
-            "Δ vs previous capture: first capture — probe again in another position to diff",
+            "Δ vs previous capture: first capture: probe again in another position to diff",
         ].joined(separator: "\n")
         XCTAssertEqual(text, golden)
     }

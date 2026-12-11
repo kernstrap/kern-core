@@ -273,7 +273,7 @@ final class LiftProgramSheetImporterTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Fixtures/lift-log-program-template.xlsx")
+            .appendingPathComponent("docs/lift-log-program-template.xlsx")
         return try Data(contentsOf: url)
     }
 

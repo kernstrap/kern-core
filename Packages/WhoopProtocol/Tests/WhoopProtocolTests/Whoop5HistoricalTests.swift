@@ -54,7 +54,7 @@ final class Whoop5HistoricalTests: XCTestCase {
         // Units are established by matching whole native arrays to standard 0x2A37 raw arrays,
         // not by fitting an averaged heart rate to two beats (firmware 50.41.1.0).
         let rr = f.parsed["rr_intervals"]?.intArrayValue ?? []
-        XCTAssertFalse(rr.isEmpty, "no R-R decoded — the cross-check below would be vacuous")
+        XCTAssertFalse(rr.isEmpty, "no R-R decoded: the cross-check below would be vacuous")
         let meanRR = Double(rr.reduce(0, +)) / Double(rr.count)
         let hr = f.parsed["heart_rate"]?.intValue ?? 0
         XCTAssertEqual(60000.0 / meanRR, Double(hr), accuracy: 4)

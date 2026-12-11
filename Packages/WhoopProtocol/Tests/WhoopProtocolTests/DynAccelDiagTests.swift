@@ -109,7 +109,7 @@ final class DynAccelDiagTests: XCTestCase {
         XCTAssertEqual(
             d.logLine(threshold: thr),
             "Backfill: dynaccel n=3 still=67% mean=773mg range=4..2310mg "
-            + "(thr 10mg) — diagnostic only, not stored or scored (#520)")
+            + "(thr 10mg): diagnostic only, not stored or scored (#520)")
     }
 
     /// The line renders integers rather than `%.3f` because the two platforms round ties differently: C

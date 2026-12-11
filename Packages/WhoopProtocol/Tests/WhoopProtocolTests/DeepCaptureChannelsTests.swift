@@ -73,7 +73,7 @@ final class DeepCaptureChannelsTests: XCTestCase {
         // so a per-nibble store would make them permanently unrecoverable.
         let s = try XCTUnwrap(extract([v18Frame(mutating: 81, to: 0xE9)]).sleepState.first)
         XCTAssertEqual(s.rawByte, 0xE9)
-        XCTAssertEqual(s.state, 2, "state must remain (rawByte >> 4) & 3 — #175 behaviour is bit-identical")
+        XCTAssertEqual(s.state, 2, "state must remain (rawByte >> 4) & 3, #175 behaviour is bit-identical")
         let raw = try XCTUnwrap(s.rawByte)
         XCTAssertEqual((raw >> 4) & 3, s.state)
         XCTAssertEqual(raw & 3, 1)              // onwrist
@@ -138,7 +138,7 @@ final class DeepCaptureChannelsTests: XCTestCase {
         XCTAssertEqual(missing.map(\.decoderKey), [], """
             \(missing.count) aux slot(s) read a decoder key the v18 decoder does not emit: \
             \(missing.map { "\($0) -> \"\($0.decoderKey)\"" }.joined(separator: ", ")). \
-            Those slots bank NOTHING, silently, for every strap-second — no compile error, no runtime \
+            Those slots bank NOTHING, silently, for every strap-second: no compile error, no runtime \
             error, just a channel that is gone once the strap trims its history. Repoint \
             `V18AuxSlot.decoderKey` (and the matching literal in `extractHistoricalStreams`) at the key \
             the decoder emits today.
@@ -154,7 +154,7 @@ final class DeepCaptureChannelsTests: XCTestCase {
         XCTAssertEqual(values.count, V18AuxSlot.allCases.count)
         let unbanked = V18AuxSlot.allCases.filter { values[$0.rawValue] == nil }
         XCTAssertEqual(unbanked.map(\.decoderKey), [],
-                       "these slots decoded but never reached V18AuxSample — the extractor's lookup key "
+                       "these slots decoded but never reached V18AuxSample. The extractor's lookup key "
                        + "and V18AuxSlot.decoderKey have drifted apart")
     }
 
@@ -298,7 +298,7 @@ final class DeepCaptureChannelsTests: XCTestCase {
         ]
         for slot in V18AuxSlot.allCases {
             XCTAssertFalse(recoverableFromABankedField.contains(slot.decoderKey),
-                           "\(slot.decoderKey) is already reachable from a banked field — banking it twice is waste")
+                           "\(slot.decoderKey) is already reachable from a banked field. Banking it twice is waste")
         }
     }
 }

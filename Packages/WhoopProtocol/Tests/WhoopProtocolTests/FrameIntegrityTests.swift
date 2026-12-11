@@ -238,7 +238,7 @@ final class FrameIntegrityTests: XCTestCase {
         let frame = Self.hex(Self.w5Meta14FakesHistoryComplete)
         XCTAssertEqual(frame.count, 14)
         let parsed = parseFrame(frame, family: .whoop5, collectFields: true)
-        XCTAssertTrue(parsed.ok, "the frame is fully valid — nothing but the bound protects it")
+        XCTAssertTrue(parsed.ok, "the frame is fully valid. Nothing but the bound protects it")
         // Offset 9 is now a genuine payload byte.
         XCTAssertEqual(parsed.seq, 83)
         // Offset 10 holds 0x03 (the byte that means HISTORY_COMPLETE) but it is the first byte of

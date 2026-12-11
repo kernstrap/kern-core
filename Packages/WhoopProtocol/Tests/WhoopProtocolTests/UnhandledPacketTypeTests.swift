@@ -44,7 +44,7 @@ final class UnhandledPacketTypeTests: XCTestCase {
     func testNamedButUnhandledTypeIsCounted() {
         let st = extract([frame("HISTORICAL_IMU_DATA_STREAM"), frame("HISTORICAL_IMU_DATA_STREAM")])
         XCTAssertEqual(st.unhandledPacketTypes, ["HISTORICAL_IMU_DATA_STREAM": 2])
-        XCTAssertTrue(st.isEmpty, "it still yields no rows — this is a census, not a decoder")
+        XCTAssertTrue(st.isEmpty, "it still yields no rows. This is a census, not a decoder")
     }
 
     /// A byte the schema does not name at all renders `type<N>` (`Schema.typeName`) and is counted under

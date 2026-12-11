@@ -498,7 +498,7 @@ public struct DeviceConfigReadProbeReport: Equatable, Sendable {
     public mutating func noteFailure(_ f: DeviceConfigReadProbe.ParseFailure, for step: Step) {
         let why: String
         switch f {
-        case .crc:          why = "CRC failed — frame rejected (never decoded)"
+        case .crc:          why = "CRC failed: frame rejected (never decoded)"
         case .envelope:     why = "not a COMMAND_RESPONSE envelope"
         case .wrongCommand: why = "COMMAND_RESPONSE for a different command"
         case .truncated:    why = "record too short to hold a response"
@@ -547,9 +547,9 @@ public struct DeviceConfigReadProbeReport: Equatable, Sendable {
         case .answered:    return "answered"
         case .unsupported: return "refused by firmware (UNSUPPORTED)"
         case .silent:
-            guard let seconds = silenceWindow[opcode] else { return "served no reply — unconfirmed" }
-            return "served no reply in \(seconds)s — unconfirmed"
-        case .undecodable: return "replied but the frame did not decode — unconfirmed"
+            guard let seconds = silenceWindow[opcode] else { return "served no reply: unconfirmed" }
+            return "served no reply in \(seconds)s: unconfirmed"
+        case .undecodable: return "replied but the frame did not decode: unconfirmed"
         }
     }
 
@@ -564,11 +564,11 @@ public struct DeviceConfigReadProbeReport: Equatable, Sendable {
         if answered == 0 {
             if featureFlagVerb == .unsupported && deviceConfigVerb == .unsupported {
                 return "neither GET_FF_VALUE(128) nor GET_DEVICE_CONFIG_VALUE(121) is served by this "
-                    + "firmware — rejected as UNSUPPORTED"
+                    + "firmware: rejected as UNSUPPORTED"
             }
             let ff = outcome(featureFlagVerb, for: DeviceConfigReadProbe.getFeatureFlagValueCmd)
             let dc = outcome(deviceConfigVerb, for: DeviceConfigReadProbe.getDeviceConfigValueCmd)
-            return "no read verb answered — GET_FF_VALUE(128) \(ff); GET_DEVICE_CONFIG_VALUE(121) \(dc)"
+            return "no read verb answered: GET_FF_VALUE(128) \(ff); GET_DEVICE_CONFIG_VALUE(121) \(dc)"
         }
         let named = readings.filter { $0.value != nil }.count
         if named == 0 {
@@ -587,7 +587,7 @@ public struct DeviceConfigReadProbeReport: Equatable, Sendable {
     /// The full copyable report.
     public func render() -> String {
         let fam = family == .whoop5 ? "WHOOP 5/MG" : "WHOOP 4.0"
-        var sb = "#103 DEVICE-CONFIG READ PROBE — \(fam)\n"
+        var sb = "#103 DEVICE-CONFIG READ PROBE, \(fam)\n"
         sb += "Read-only: GET_DEVICE_CONFIG_VALUE(121) + GET_FF_VALUE(128). No value is written; "
         sb += "SET_DEVICE_CONFIG_VALUE(119) and SET_FF_VALUE(120) are never sent from this path.\n"
         sb += "Follow-up to the #761 enumeration probe: that one asked for key NAMES, this asks for VALUES.\n"
@@ -599,18 +599,18 @@ public struct DeviceConfigReadProbeReport: Equatable, Sendable {
         sb += "  " + DeviceConfigReadProbe.padded("GET_DEVICE_CONFIG_VALUE(121)", to: 30) + deviceConfigVerb.rawValue + "\n"
 
         sb += section(.discovery,
-                      title: "Discovery — one round-trip per verb against a key it should know",
-                      empty: "(none — no reply was decoded)")
+                      title: "Discovery: one round-trip per verb against a key it should know",
+                      empty: "(none: no reply was decoded)")
         let writeNames = Set(Whoop5Config.enableR22Sequence.map(\.name))
         let flagTitle = knownFlagKeys.allSatisfy(writeNames.contains)
             ? "Known feature-flag values (names NOOP already writes; values never read before)"
             : "Known feature-flag values (includes names observed in strap enumeration)"
         sb += section(.knownFlag,
                       title: flagTitle,
-                      empty: "(none — the verb that would carry them did not answer)")
+                      empty: "(none: the verb that would carry them did not answer)")
         sb += section(.candidate,
-                      title: "Candidate oxygen keys — GUESSES, never observed on a wire or in any table",
-                      empty: "(none — the verb that would carry them did not answer)")
+                      title: "Candidate oxygen keys: GUESSES, never observed on a wire or in any table",
+                      empty: "(none: the verb that would carry them did not answer)")
 
         sb += "\nExchange:\n"
         for line in trace { sb += "  " + line + "\n" }

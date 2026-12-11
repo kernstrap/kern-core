@@ -373,7 +373,7 @@ public struct R22DisableReport: Equatable, Sendable {
     public mutating func noteWriteAck(resultCode: Int?, for step: Step) {
         if let resultCode { writeAcks[step.key] = resultCode }
         let label = resultCode.map { "\(FeatureFlagProbe.resultLabel($0))(\($0))" } ?? "(unlabelled)"
-        trace.append("SET_FF_VALUE(120) \(step.key)='0' → ack \(label) — recorded, not proof")
+        trace.append("SET_FF_VALUE(120) \(step.key)='0' → ack \(label): recorded, not proof")
     }
 
     /// Record a decoded read-back and score the key.
@@ -397,7 +397,7 @@ public struct R22DisableReport: Equatable, Sendable {
     public mutating func noteReadFailure(_ f: DeviceConfigReadProbe.ParseFailure, for step: Step) {
         let why: String
         switch f {
-        case .crc:          why = "CRC failed — frame rejected (never decoded)"
+        case .crc:          why = "CRC failed: frame rejected (never decoded)"
         case .envelope:     why = "not a COMMAND_RESPONSE envelope"
         case .wrongCommand: why = "COMMAND_RESPONSE for a different command"
         case .truncated:    why = "record too short to hold a response"
@@ -447,7 +447,7 @@ public struct R22DisableReport: Equatable, Sendable {
                 verdict = reading.outcome == .unchanged ? .offValueRejected : .probeInconclusive
                 trace.append(probeStopExplanation(reading.outcome))
             } else {
-                trace.append("Probe passed (\(reading.outcome.rawValue)) — '0' moves a feature flag on this "
+                trace.append("Probe passed (\(reading.outcome.rawValue)): '0' moves a feature flag on this "
                              + "firmware. Clearing the remaining \(max(0, keys.count - 1)).")
             }
         }
@@ -464,7 +464,7 @@ public struct R22DisableReport: Equatable, Sendable {
         case .unchanged:
             return "STOPPED: the strap still reports the old value for \(R22DisableReport.probeKey), so "
                  + "'0' (0x30) is NOT how this firmware clears a feature flag. The other \(max(0, keys.count - 1)) "
-                 + "flags were left untouched. This is a real finding — please share this report on #174."
+                 + "flags were left untouched. This is a real finding. Please share this report on #174."
         case .notClaimed:
             return "STOPPED: the strap answered but did not echo \(R22DisableReport.probeKey), so no value "
                  + "can be claimed either way. Nothing further was written."
@@ -484,21 +484,21 @@ public struct R22DisableReport: Equatable, Sendable {
         switch verdict {
         case .pending:          return "Clearing R22 flags…"
         case .allCleared:       return "All \(keys.count) R22 flags cleared on the strap (read back, not just acked)."
-        case .partial:          return "\(cleared) of \(keys.count) R22 flags cleared — the rest did not take."
+        case .partial:          return "\(cleared) of \(keys.count) R22 flags cleared. The rest did not take."
         case .offValueRejected: return "The strap refused '0' for \(R22DisableReport.probeKey); the other flags were left alone."
-        case .probeInconclusive: return "No usable read-back for \(R22DisableReport.probeKey) — nothing further was written."
+        case .probeInconclusive: return "No usable read-back for \(R22DisableReport.probeKey). Nothing further was written."
         case .probeUnavailable: return "Refused to run: \(R22DisableReport.probeKey) is not in the key list, so the off value could not be probed first. Nothing was sent."
-        case .abandoned:        return "Disable run interrupted — \(cleared) of \(keys.count) flags confirmed cleared."
+        case .abandoned:        return "Disable run interrupted, \(cleared) of \(keys.count) flags confirmed cleared."
         }
     }
 
     /// The full copyable report.
     public func render() -> String {
-        var sb = "#174 R22 DEEP-DATA DISABLE — WHOOP 5/MG\n"
+        var sb = "#174 R22 DEEP-DATA DISABLE: WHOOP 5/MG\n"
         sb += "Wrote '0' (0x30) via SET_FF_VALUE(120) and read every key back with GET_FF_VALUE(128).\n"
         sb += "The write acks are recorded and NOT treated as proof: on this firmware a SUCCESS result byte\n"
         sb += "does not establish that state changed. Only the read-back is reported as state.\n"
-        sb += "\nVerdict: \(verdict.rawValue) — \(summary)\n"
+        sb += "\nVerdict: \(verdict.rawValue), \(summary)\n"
         sb += "\nPer key:\n"
         for key in keys {
             let outcome = outcomes[key] ?? .skipped
@@ -521,7 +521,7 @@ public struct R22DisableReport: Equatable, Sendable {
     What this does and does not establish:
       • '0' as the off value is INFERRED. It is the confirmed off value in the device-config namespace
         (SET_DEVICE_CONFIG_VALUE/119, hardware-validated on the Broadcast-HR flag, #181) and that namespace
-        shares this one's whole wire idiom — but no feature flag had ever been observed holding '0' before
+        shares this one's whole wire idiom, but no feature flag had ever been observed holding '0' before
         this run. The read-back above is what turns that inference into a measurement.
       • A cleared flag is not the same as reverted BEHAVIOUR. This reports what the strap STORES. Whether
         the deep records actually stop is a separate question, answered by wearing the strap and watching

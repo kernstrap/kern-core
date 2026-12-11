@@ -50,7 +50,7 @@ func die(_ msg: String) -> Never {
 }
 
 let helpText = """
-whoop-decode — decode captured WHOOP frames with the WhoopProtocol decoder.
+whoop-decode: decode captured WHOOP frames with the WhoopProtocol decoder.
 
 USAGE:
   whoop-decode [--family whoop4|whoop5|auto] [--json] [--raw-only] [FILE]

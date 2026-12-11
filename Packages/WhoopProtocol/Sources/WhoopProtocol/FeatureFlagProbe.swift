@@ -498,7 +498,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
         if let c = r.resultCode { line += " result=\(FeatureFlagProbe.resultLabel(c))(\(c))" }
         line += " raw=\(FeatureFlagProbe.hex(r.record))"
         if !r.countIsPlausible {
-            line += "  ⚠︎ count outside 1…\(FeatureFlagProbe.maxFlags) — treated as unknown, the walk still stops on the strap's own end marker"
+            line += "  ⚠︎ count outside 1…\(FeatureFlagProbe.maxFlags): treated as unknown, the walk still stops on the strap's own end marker"
         }
         trace.append(line)
         if let c = r.resultCode, c == 3 {
@@ -540,7 +540,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
             sawEndMarker = true
             if !r.validKey {
                 endMarkerAlsoCarriedInvalidFlag = true
-                trace[trace.count - 1] += "  (index=0xFF AND validKey=0 on the same reply — both terminator conditions at once)"
+                trace[trace.count - 1] += "  (index=0xFF AND validKey=0 on the same reply: both terminator conditions at once)"
             }
             stopReason = "cursor exhausted (index 0xFF)"
             stopCode = .endMarker
@@ -555,19 +555,19 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
             consecutiveEmptySlots += 1
             let runLength = consecutiveEmptySlots
             sawEmptySlot = true
-            trace[trace.count - 1] += "  (validKey=0 without the 0xFF marker — treated as an EMPTY SLOT, walk continues)"
+            trace[trace.count - 1] += "  (validKey=0 without the 0xFF marker: treated as an EMPTY SLOT, walk continues)"
             if parked {
                 // The cursor did not move. A firmware that means "end of list" parks there and repeats
                 // itself, so this is the observation that settles the ambiguity the other way, and it
                 // costs two round-trips rather than a full cap's worth.
-                stopReason = "validKey=0 repeated at index \(r.index) without advancing — the cursor is "
+                stopReason = "validKey=0 repeated at index \(r.index) without advancing. The cursor is "
                     + "parked, so on this firmware validKey=0 IS a terminator"
                 stopCode = .emptySlotCursorParked
                 return false
             }
             if runLength >= FeatureFlagProbe.maxConsecutiveEmptySlots {
                 stopReason = "\(runLength) consecutive validKey=0 replies (cap "
-                    + "\(FeatureFlagProbe.maxConsecutiveEmptySlots)) — a CLIENT-side bound, not the strap's"
+                    + "\(FeatureFlagProbe.maxConsecutiveEmptySlots)): a CLIENT-side bound, not the strap's"
                 stopCode = .emptySlotRunCap
                 return false
             }
@@ -579,7 +579,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
                 // Our decode declined the name; the strap still says the entry is real and may have more
                 // after it. Count it so a partial dump describes itself instead of looking complete.
                 skipped += 1
-                trace[trace.count - 1] += "  (name did not decode — skipped, walk continues)"
+                trace[trace.count - 1] += "  (name did not decode: skipped, walk continues)"
             }
             if let k = r.key, !keys.contains(k) {
                 keys.append(k)
@@ -601,7 +601,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
             if steps > count { repliesPastAnnouncedCount = steps - count }
             if steps >= count + FeatureFlagProbe.countOvershootAllowance {
                 stopReason = "walked the \(count) entries the strap announced plus "
-                    + "\(FeatureFlagProbe.countOvershootAllowance) more — a CLIENT-side bound; the strap "
+                    + "\(FeatureFlagProbe.countOvershootAllowance) more: a CLIENT-side bound; the strap "
                     + "never sent an end marker, so the list is not known to end here"
                 stopCode = .announcedCountOvershoot
                 return false
@@ -616,7 +616,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
                                      frame: [UInt8] = []) {
         let why: String
         switch f {
-        case .crc:          why = "CRC failed — frame rejected (never decoded)"
+        case .crc:          why = "CRC failed: frame rejected (never decoded)"
         case .envelope:     why = "not a COMMAND_RESPONSE envelope"
         case .wrongCommand: why = "COMMAND_RESPONSE for a different command"
         case .truncated:    why = "record too short for the documented layout"
@@ -645,7 +645,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
     /// answer, stated in the report rather than left for a reader to reconstruct from the trace.
     public var terminatorFinding: String {
         if sawEmptySlot && (validEntriesAfterFirstEmptySlot > 0 || sawEndMarker) {
-            var s = "DECISIVE — validKey=0 is an EMPTY/RETIRED SLOT on this firmware, not the end of the "
+            var s = "DECISIVE: validKey=0 is an EMPTY/RETIRED SLOT on this firmware, not the end of the "
             s += "list: the strap served \(repliesAfterFirstEmptySlot) further repl(ies) after the first "
             s += "validKey=0"
             if validEntriesAfterFirstEmptySlot > 0 {
@@ -663,18 +663,18 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
             // record. Where validKey=0 is a SLOT, the walk is stuck on a hole, and keys may sit behind
             // it. The second is precisely the reading this probe exists to make testable, so printing the
             // first as decided would hand a reader the conclusion the probe was written to question.
-            return "DECISIVE — validKey=0 is a TERMINATOR on this firmware: the next request returned the "
+            return "DECISIVE: validKey=0 is a TERMINATOR on this firmware: the next request returned the "
                 + "same index with validKey=0 again, so the cursor does not advance past it, so this walk "
                 + "cannot see anything beyond. Whether the list truly ends here is not separable from a "
                 + "firmware whose cursor parks on an empty slot."
         }
         if sawEmptySlot {
-            return "INCONCLUSIVE — validKey=0 was served and the walk continued past it, but a client-side "
+            return "INCONCLUSIVE: validKey=0 was served and the walk continued past it, but a client-side "
                 + "bound ended the run before the strap did. Nothing here separates 'end of list' from "
                 + "'empty slot'."
         }
         if sawEndMarker && endMarkerAlsoCarriedInvalidFlag {
-            return "AMBIGUOUS — the walk ended on a reply carrying index=0xFF AND validKey=0 together, so "
+            return "AMBIGUOUS: the walk ended on a reply carrying index=0xFF AND validKey=0 together, so "
                 + "both terminator conditions fired at once and this run cannot say which one the firmware "
                 + "meant."
         }
@@ -682,7 +682,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
             return "index=0xFF ended the walk with validKey still true on the same reply, so the 0xFF "
                 + "marker alone terminates. validKey=0 was never served, so it is untested here."
         }
-        return "NO TERMINATOR OBSERVED — neither validKey=0 nor index=0xFF was served in \(steps) "
+        return "NO TERMINATOR OBSERVED: neither validKey=0 nor index=0xFF was served in \(steps) "
             + "repl(ies); the walk ended on a CLIENT-side bound, so the strap's list is not known to end "
             + "where this report stops."
     }
@@ -695,15 +695,15 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
             s += "; single-byte read = \(single) (high byte "
                 + String(format: "0x%02x", high) + ")"
             s += high == 0
-                ? " — the two readings AGREE, so this reply does not establish the field's width"
-                : " — the two readings DISAGREE; the walk uses the u16 value and plausibility-checks it"
+                ? ": the two readings AGREE, so this reply does not establish the field's width"
+                : ": the two readings DISAGREE; the walk uses the u16 value and plausibility-checks it"
         }
         s += ". Keys yielded: \(keys.count)"
         if skipped > 0 { s += " (+\(skipped) undecodable)" }
         if emptySlots > 0 { s += " (+\(emptySlots) empty slot(s))" }
         let accounted = keys.count + skipped + emptySlots
         if accounted != count {
-            s += " — MISMATCH against the announced \(count)"
+            s += ": MISMATCH against the announced \(count)"
         }
         if repliesPastAnnouncedCount > 0 {
             s += ". The strap kept answering \(repliesPastAnnouncedCount) repl(ies) past its own announced "
@@ -715,7 +715,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
     /// The full copyable report.
     public func render() -> String {
         let fam = family == .whoop5 ? "WHOOP 5/MG" : "WHOOP 4.0"
-        var sb = "#761 \(namespace.title) — \(fam)\n"
+        var sb = "#761 \(namespace.title), \(fam)\n"
         sb += "Read-only: \(namespace.startLabel)(\(namespace.startCmd)) + "
         sb += "\(namespace.nextLabel)(\(namespace.nextCmd)). No value is written; "
         sb += "SET_FF_VALUE(120) and SET_DEVICE_CONFIG_VALUE(119) are never sent from this path.\n"
@@ -757,10 +757,10 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
     /// One-line summary of what the probe established.
     public var verdict: String {
         if let startResult, startResult == 3 {
-            return "opcode \(namespace.startCmd) REJECTED by firmware (UNSUPPORTED) — this strap does not serve the enumerate verb"
+            return "opcode \(namespace.startCmd) REJECTED by firmware (UNSUPPORTED). This strap does not serve the enumerate verb"
         }
         if keys.isEmpty && reportedCount == nil {
-            return "no usable reply — the enumerate path is unconfirmed on this firmware"
+            return "no usable reply: the enumerate path is unconfirmed on this firmware"
         }
         // "named none" would blame the strap for OUR decode. If entries were skipped the strap did name
         // them and this parser rejected the names, which is the opposite conclusion and the one a reader
@@ -768,7 +768,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
         // behaviour.
         if keys.isEmpty && skipped > 0 {
             return "strap named \(skipped) \(namespace.entryNoun)(s), none of which decoded as printable ASCII within "
-                + "\(FeatureFlagProbe.maxKeyLength) chars — this is our parser rejecting them, NOT the "
+                + "\(FeatureFlagProbe.maxKeyLength) chars: this is our parser rejecting them, NOT the "
                 + "strap serving blanks; see the trace for the raw replies"
         }
         // Same discipline one condition over: with no 118 reply decoded, the walk never asked for a
@@ -781,7 +781,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
             // Namespace-aware for the same reason as `announcedFlags`: #913 could name SEND_NEXT_FF(118)
             // literally because 117/118 was the only walk; a 115/116 run must say SEND_NEXT_DEVICE_CONFIG(116).
             return "strap announced \(announcedFlags); no \(namespace.nextLabel)(\(namespace.nextCmd)) "
-                + "reply was decoded — the key list was never read (inconclusive)"
+                + "reply was decoded: the key list was never read (inconclusive)"
         }
         if keys.isEmpty {
             // Both halves survive the merge with #913: its doubt about an implausible announced count
@@ -794,7 +794,7 @@ public struct FeatureFlagProbeReport: Equatable, Sendable {
         // A walk that ended on OUR bound is not a complete list, and the one-line summary is the line that
         // gets pasted into an issue. Say it here, not only four lines further down.
         if stopCode == .stepCap || stopCode == .announcedCountOvershoot || stopCode == .emptySlotRunCap {
-            s += " — INCOMPLETE: the walk ended on a client-side bound, not on the strap's own end marker"
+            s += ": INCOMPLETE: the walk ended on a client-side bound, not on the strap's own end marker"
         }
         return s
     }

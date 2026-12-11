@@ -286,7 +286,7 @@ final class OuraDriverTests: XCTestCase {
         let payload = le8(futureAnchorSeconds) + [0x00]
         let events = d.ingest(record: OuraRecord(type: OuraEventTag.timeSync.rawValue, ringTimestamp: anchorRt, payload: payload))
         XCTAssertEqual(events, [.timeSync(OuraTimeSync(ringTimestamp: anchorRt, epochMs: futureAnchorSeconds, tzOffsetSeconds: 0))],
-                       "a 2034 anchor is still adopted — adoption uses the 2020-2035 window, not now")
+                       "a 2034 anchor is still adopted: adoption uses the 2020-2035 window, not now")
         XCTAssertNil(d.unixSeconds(forRingTimestamp: anchorRt),
                      "but converting a sample stamped in 2034 is rejected because it is after now (2023)")
     }
@@ -409,7 +409,7 @@ final class OuraDriverTests: XCTestCase {
         // 0x71 record fed fabricated R-R into HRV; now it is Tier B, so by default it yields NOTHING.
         let d = OuraDriver(ringGen: .gen3, authKey: key)   // allowTierB defaults to false
         let rec = OuraFraming.parseRecord(bytes("7112020001007d10000000000000000000000007"))!
-        XCTAssertEqual(d.ingest(record: rec), [], "0x71 must not emit IBIs — it is not corpus-verified (#287)")
+        XCTAssertEqual(d.ingest(record: rec), [], "0x71 must not emit IBIs. It is not corpus-verified (#287)")
         // Control: the same bytes ARE otherwise decodable by the 0x60 decoder, so the [] above is the tier
         // gate, not a short/garbage body that would have dropped anyway.
         XCTAssertNotNil(OuraDecoders.decodeIBIAmplitude(rec), "0x60 decoder still yields IBIs for these bytes")

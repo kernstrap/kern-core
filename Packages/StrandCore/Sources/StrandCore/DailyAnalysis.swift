@@ -2102,6 +2102,8 @@ public final class DailyAnalysis {
             "hrvEpoch=\(settings.hrvBaselineEpoch)",
             "recoveryEpoch=\(settings.recoveryBaselineEpoch)",
         ].joined(separator: "|")
+            // LOCAL PATCH (Kern 1.1.9): learned stages re-derive a day; with Kern's own stages the text is as before.
+            + (SleepStageLearned.active ? "|stages=learned:\(SleepStageLearned.version)" : "")
         // The signature a day is COMPARED against and the one it is WRITTEN with have to come from here,
         // both of them. They already had to agree; now that two fields vary by day, a second copy of this
         // assembly would be a copy that can disagree, and the failure it produces is silent and total: no

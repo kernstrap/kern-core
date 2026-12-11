@@ -616,7 +616,7 @@ final class DaytimeStressTests: XCTestCase {
 
         var hr: [HRSample] = []
         var rr: [RRInterval] = []
-        for h in [9, 14] { hr += hourHR(h, bpm: 65) }        // HR AT baseline in both hours: isolates RMSSD
+        for h in [9, 14] { hr += hourHR(h, bpm: 65) }        // HR AT baseline in both hours — isolates RMSSD
         rr += hourRRVariable(9, rrMs: 900, jitter: 40)        // normal variability
         rr += hourRRVariable(14, rrMs: 900, jitter: 2)        // suppressed HRV -> more stressed
 

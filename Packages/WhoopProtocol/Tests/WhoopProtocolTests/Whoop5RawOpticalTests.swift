@@ -391,7 +391,7 @@ final class Whoop5RawOpticalTests: XCTestCase {
             throw XCTSkip("android oracle copy not present at \(androidURL.path)")
         }
         XCTAssertEqual(swiftData, try Data(contentsOf: androidURL),
-                       "r20_optical_oracle.json copies differ — keep Swift and Android in lockstep")
+                       "r20_optical_oracle.json copies differ: keep Swift and Android in lockstep")
     }
 
     // MARK: - Synthetic frame helpers

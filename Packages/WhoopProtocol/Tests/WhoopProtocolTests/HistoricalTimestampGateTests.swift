@@ -136,7 +136,7 @@ final class HistoricalTimestampGateTests: XCTestCase {
             [histFrame(unix: realOld, bpm: 64)],
             deviceClockRef: newest, wallClockRef: newest,
             sessionOldestUnix: oldest, sessionNewestUnix: newest)
-        XCTAssertEqual(st.hr.count, 1, "an in-window legitimately-old record is real backfill — keep it")
+        XCTAssertEqual(st.hr.count, 1, "an in-window legitimately-old record is real backfill. Keep it")
         XCTAssertEqual(st.hr.first?.bpm, 64)
         XCTAssertEqual(st.droppedImplausible, 0)
     }

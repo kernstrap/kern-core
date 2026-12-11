@@ -286,7 +286,7 @@ public struct EcgRawDataGateReport: Equatable, Sendable {
     public mutating func noteWriteAck(resultCode: Int?) {
         writeResultCode = resultCode
         let label = resultCode.map { "\(FeatureFlagProbe.resultLabel($0))(\($0))" } ?? "(unlabelled)"
-        trace.append("write ack → result=\(label) — recorded, not treated as proof; the read-back below is the proof")
+        trace.append("write ack → result=\(label): recorded, not treated as proof; the read-back below is the proof")
     }
 
     /// Record the decoded read-back and reach a verdict.
@@ -318,7 +318,7 @@ public struct EcgRawDataGateReport: Equatable, Sendable {
     public mutating func noteReadBackFailure(_ f: DeviceConfigReadProbe.ParseFailure) {
         let why: String
         switch f {
-        case .crc:          why = "CRC failed — frame rejected (never decoded)"
+        case .crc:          why = "CRC failed: frame rejected (never decoded)"
         case .envelope:     why = "not a COMMAND_RESPONSE envelope"
         case .wrongCommand: why = "COMMAND_RESPONSE for a different command"
         case .truncated:    why = "record too short to hold a response"
@@ -343,11 +343,11 @@ public struct EcgRawDataGateReport: Equatable, Sendable {
         case .notClaimed:
             return "Strap answered the read-back but did not echo the key, so no value is claimed."
         case .refused:
-            return "Strap refused the read-back for this key — the stored value is unknown."
+            return "Strap refused the read-back for this key. The stored value is unknown."
         case .silent:
-            return "No reply to the read-back — the stored value is unknown."
+            return "No reply to the read-back. The stored value is unknown."
         case .undecodable:
-            return "The read-back reply did not decode — the stored value is unknown."
+            return "The read-back reply did not decode. The stored value is unknown."
         case .pending:
             return "Waiting for the read-back…"
         }
@@ -355,16 +355,16 @@ public struct EcgRawDataGateReport: Equatable, Sendable {
 
     /// The full copyable report.
     public func render() -> String {
-        var sb = "#891 ECG RAW-DATA GATE — WHOOP MG\n"
+        var sb = "#891 ECG RAW-DATA GATE: WHOOP MG\n"
         sb += "Key: \(DeviceConfigWriteGate.ecgRawDataKey) (the strap's own 115/116 enumeration listed it)\n"
         sb += "Wrote '\(requested)' via SET_DEVICE_CONFIG_VALUE(119), then read it back with "
         sb += "GET_DEVICE_CONFIG_VALUE(121). SET_FF_VALUE(120) is never sent from this path, and no other "
         sb += "device-config key is writable from it.\n"
-        sb += "\nVerdict: \(verdict.rawValue) — \(summary)\n"
+        sb += "\nVerdict: \(verdict.rawValue), \(summary)\n"
         sb += "\nExchange:\n"
         for line in trace { sb += "  " + line + "\n" }
         sb += "\nWhether this gate actually produces ECG data is UNKNOWN. If it now reads '1' and a "
-        sb += "TOGGLE_LABRADOR listen still yields zero packets, that is a real result for #891 — please "
+        sb += "TOGGLE_LABRADOR listen still yields zero packets, that is a real result for #891. Please "
         sb += "share this report there either way.\n"
         return sb
     }
@@ -410,7 +410,7 @@ public struct BroadcastHrGateReport: Equatable, Sendable {
     public mutating func noteWriteAck(resultCode: Int?) {
         writeResultCode = resultCode
         let label = resultCode.map { "\(FeatureFlagProbe.resultLabel($0))(\($0))" } ?? "(unlabelled)"
-        trace.append("write ack → result=\(label) — recorded, not treated as proof; the read-back below is the proof")
+        trace.append("write ack → result=\(label): recorded, not treated as proof; the read-back below is the proof")
     }
 
     /// Record the decoded read-back and reach a verdict.
@@ -439,7 +439,7 @@ public struct BroadcastHrGateReport: Equatable, Sendable {
     public mutating func noteReadBackFailure(_ f: DeviceConfigReadProbe.ParseFailure) {
         let why: String
         switch f {
-        case .crc:          why = "CRC failed — frame rejected (never decoded)"
+        case .crc:          why = "CRC failed: frame rejected (never decoded)"
         case .envelope:     why = "not a COMMAND_RESPONSE envelope"
         case .wrongCommand: why = "COMMAND_RESPONSE for a different command"
         case .truncated:    why = "record too short to hold a response"
@@ -464,11 +464,11 @@ public struct BroadcastHrGateReport: Equatable, Sendable {
         case .notClaimed:
             return "Strap answered the read-back but did not echo the key, so no value is claimed."
         case .refused:
-            return "Strap refused the read-back for this key — the stored value is unknown."
+            return "Strap refused the read-back for this key. The stored value is unknown."
         case .silent:
-            return "No reply to the read-back — the stored value is unknown."
+            return "No reply to the read-back. The stored value is unknown."
         case .undecodable:
-            return "The read-back reply did not decode — the stored value is unknown."
+            return "The read-back reply did not decode. The stored value is unknown."
         case .pending:
             return "Waiting for the read-back…"
         }
@@ -476,14 +476,14 @@ public struct BroadcastHrGateReport: Equatable, Sendable {
 
     /// The full copyable report.
     public func render() -> String {
-        var sb = "#1061 BROADCAST-HR FLAG — WHOOP 5/MG\n"
+        var sb = "#1061 BROADCAST-HR FLAG: WHOOP 5/MG\n"
         sb += "Key: \(DeviceConfigWriteGate.broadcastHrKey) (makes the strap advertise its HR as a standard 0x180D sensor)\n"
         sb += "Wrote '\(requested)' via SET_DEVICE_CONFIG_VALUE(119), then read it back with "
         sb += "GET_DEVICE_CONFIG_VALUE(121). The write ack is never trusted; only the read-back decides.\n"
-        sb += "\nVerdict: \(verdict.rawValue) — \(summary)\n"
+        sb += "\nVerdict: \(verdict.rawValue), \(summary)\n"
         sb += "\nExchange:\n"
         for line in trace { sb += "  " + line + "\n" }
-        sb += "\nNOTE: a CONFIRMED read-back means the FLAG is stored, NOT that the strap advertises 0x180D — "
+        sb += "\nNOTE: a CONFIRMED read-back means the FLAG is stored, NOT that the strap advertises 0x180D, "
         sb += "some firmware (e.g. 50.36.x) stores it but doesn't advertise. If it reads '1' here yet no "
         sb += "watch/nRF-Connect scan shows 0x180D while disconnected, that is a firmware result for #1061.\n"
         return sb
